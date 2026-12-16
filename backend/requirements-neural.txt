@@ -1,0 +1,4 @@
+# Installed after CPU-only torch (see Dockerfile).
+torch==2.9.0
+sentence-transformers==5.1.2
+transformers==4.57.1

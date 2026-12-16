@@ -1,0 +1,39 @@
+name: cinelab
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: cinelab
+      POSTGRES_USER: cinelab
+      POSTGRES_PASSWORD: cinelab-local-only
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cinelab -d cinelab"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://cinelab:cinelab-local-only@db:5432/cinelab
+      # Password of the administration panel (/admin). Local default; set CINELAB_ADMIN_PASSWORD to change it.
+      CINELAB_ADMIN_PASSWORD: cinelab-admin
+    volumes:
+      - state:/var/lib/cinelab
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8020:80"
+    depends_on:
+      - api
+
+volumes:
+  db-data:
+  state:
